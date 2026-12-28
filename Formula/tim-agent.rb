@@ -14,7 +14,11 @@ class TimAgent < Formula
     # tarball on its own, so hand npm the unpacked package directory (--install-links: copy it, not
     # symlink the temporary build dir; passing the staged .tgz fails: it is gone by then).
     system "npm", "install", "--prefix=#{libexec}", "--no-fund", "--no-audit", "--ignore-scripts", "--install-links", "#{buildpath}"
-    cli = libexec/"node_modules/tim-agent/dist/cli.js"
+    # npm resolves the dependencies' ^ ranges afresh for a package dir; npm ci inside it follows
+    # the shipped npm-shrinkwrap.json, so they are exactly the tree the release checked.
+    pkg = libexec/"node_modules/tim-agent"
+    cd(pkg) { system "npm", "ci", "--omit=dev", "--ignore-scripts", "--no-fund", "--no-audit" } if (pkg/"npm-shrinkwrap.json").exist?
+    cli = pkg/"dist/cli.js"
     chmod 0755, cli
     # One tiny launcher per command, on Homebrew's node. Same node flag as the CLI's own shebang
     # (a smaller young generation: less memory per tab).
