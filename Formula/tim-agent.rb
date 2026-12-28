@@ -16,12 +16,12 @@ class TimAgent < Formula
     system "npm", "install", "--prefix=#{libexec}", "--no-fund", "--no-audit", "--ignore-scripts", "--install-links", "#{buildpath}"
     cli = libexec/"node_modules/tim-agent/dist/cli.js"
     chmod 0755, cli
-    # One tiny launcher per command: the CLI is a node script with its own shebang (env -S node …),
-    # which a Homebrew symlink keeps intact.
+    # One tiny launcher per command, on Homebrew's node. Same node flag as the CLI's own shebang
+    # (a smaller young generation: less memory per tab).
     %w[ta tim-agent].each do |cmd|
       (bin/cmd).write <<~SH
         #!/bin/bash
-        exec "#{Formula["node"].opt_bin}/node" "#{cli}" "$@"
+        exec "#{Formula["node"].opt_bin}/node" --max-semi-space-size=1 "#{cli}" "$@"
       SH
       chmod 0755, bin/cmd
     end
