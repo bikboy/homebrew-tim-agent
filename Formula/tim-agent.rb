@@ -11,9 +11,9 @@ class TimAgent < Formula
 
   def install
     # npm ships with node; install the tarball into this formula's own prefix. Homebrew unpacks the
-    # tarball on its own, so hand npm the unpacked package directory (npm turns it back into a
-    # tarball it can read; passing the staged .tgz fails: it is gone by then).
-    system "npm", "install", "--prefix=#{libexec}", "--no-fund", "--no-audit", "--ignore-scripts", "#{buildpath}"
+    # tarball on its own, so hand npm the unpacked package directory (--install-links: copy it, not
+    # symlink the temporary build dir; passing the staged .tgz fails: it is gone by then).
+    system "npm", "install", "--prefix=#{libexec}", "--no-fund", "--no-audit", "--ignore-scripts", "--install-links", "#{buildpath}"
     cli = libexec/"node_modules/tim-agent/dist/cli.js"
     chmod 0755, cli
     # One tiny launcher per command: the CLI is a node script with its own shebang (env -S node …),
