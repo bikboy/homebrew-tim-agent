@@ -10,8 +10,10 @@ class TimAgent < Formula
   depends_on "node"
 
   def install
-    # npm ships with node; install the tarball into this formula's own prefix.
-    system "npm", "install", "--prefix=#{libexec}", "--no-fund", "--no-audit", "--ignore-scripts", "#{buildpath}/tim-agent-0.8.61.tgz"
+    # npm ships with node; install the tarball into this formula's own prefix. Homebrew unpacks the
+    # tarball on its own, so hand npm the unpacked package directory (npm turns it back into a
+    # tarball it can read; passing the staged .tgz fails: it is gone by then).
+    system "npm", "install", "--prefix=#{libexec}", "--no-fund", "--no-audit", "--ignore-scripts", "#{buildpath}"
     cli = libexec/"node_modules/tim-agent/dist/cli.js"
     chmod 0755, cli
     # One tiny launcher per command: the CLI is a node script with its own shebang (env -S node …),
@@ -26,7 +28,7 @@ class TimAgent < Formula
   end
 
   test do
-    assert_match "tim-agent 0.8.61", shell_output("#{bin}/tim-agent --version")
+    assert_match "tim-agent #{version}", shell_output("#{bin}/tim-agent --version")
     assert_predicate bin/"ta", :executable?
   end
 end
