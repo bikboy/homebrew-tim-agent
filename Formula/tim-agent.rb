@@ -3,8 +3,8 @@
 class TimAgent < Formula
   desc "Lean coding agent (ta) built on pi's core packages"
   homepage "https://github.com/bikboy/tim-agent"
-  url "https://raw.githubusercontent.com/bikboy/homebrew-tim-agent/main/tim-agent-0.8.61.tgz"
-  sha256 "44cb00126f95ad6333872f794a982b7ca8c245c63421344e9b9569d1d6c0ea0e"
+  url "https://raw.githubusercontent.com/bikboy/homebrew-tim-agent/main/tim-agent-0.8.64.tgz"
+  sha256 "e522a7150c8636c8c08861deda3083266ed5d1b938eb0a2e395f89b22c28b706"
   license "MIT"
 
   depends_on "node"
