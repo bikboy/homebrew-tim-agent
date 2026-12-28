@@ -1,0 +1,32 @@
+# tim-agent (ta): a lean coding agent on pi's core packages. The release tarball is installed
+# with npm, which comes with Homebrew's node (also the runtime ta needs).
+class TimAgent < Formula
+  desc "Lean coding agent (ta) built on pi's core packages"
+  homepage "https://github.com/bikboy/tim-agent"
+  url "https://raw.githubusercontent.com/bikboy/homebrew-tim-agent/main/tim-agent-0.8.61.tgz"
+  sha256 "44cb00126f95ad6333872f794a982b7ca8c245c63421344e9b9569d1d6c0ea0e"
+  license "MIT"
+
+  depends_on "node"
+
+  def install
+    # npm ships with node; install the tarball into this formula's own prefix.
+    system "npm", "install", "--prefix=#{libexec}", "--no-fund", "--no-audit", "--ignore-scripts", "#{buildpath}/tim-agent-0.8.61.tgz"
+    cli = libexec/"node_modules/tim-agent/dist/cli.js"
+    chmod 0755, cli
+    # One tiny launcher per command: the CLI is a node script with its own shebang (env -S node …),
+    # which a Homebrew symlink keeps intact.
+    %w[ta tim-agent].each do |cmd|
+      (bin/cmd).write <<~SH
+        #!/bin/bash
+        exec "#{Formula["node"].opt_bin}/node" "#{cli}" "$@"
+      SH
+      chmod 0755, bin/cmd
+    end
+  end
+
+  test do
+    assert_match "tim-agent 0.8.61", shell_output("#{bin}/tim-agent --version")
+    assert_predicate bin/"ta", :executable?
+  end
+end
